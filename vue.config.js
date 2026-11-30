@@ -45,12 +45,12 @@ module.exports = {
   },
   chainWebpack: config => config.resolve.symlinks(false),
   configureWebpack: {
-    output: {
-      library: `${name}-[name]`,
-      libraryTarget: 'umd', // 把微应用打包成 umd 库格式
-      // webpack5.0以上版本使用如下字段
-      chunkLoadingGlobal: `webpackJsonp_${name}`
-    },
+    // output: {
+    //   library: `${name}-[name]`,
+    //   libraryTarget: 'umd', // 把微应用打包成 umd 库格式
+    //   // webpack5.0以上版本使用如下字段
+    //   chunkLoadingGlobal: `webpackJsonp_${name}`
+    // },
     // plugins: [
     //   new ModuleFederationPlugin({
     //     name: 'projectB', // 远程应用的名称
