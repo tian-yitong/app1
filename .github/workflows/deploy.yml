@@ -1,20 +1,12 @@
-name: Deploy Vue 2 to Pages
+name: Deploy to Aliyun Server
 
 on:
   push:
     branches: [ main ]
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: 拉取代码
         uses: actions/checkout@v4
@@ -25,17 +17,30 @@ jobs:
           node-version: 20
           cache: 'npm'
 
-      - name: 安装依赖
-        run: npm ci
+      - name: 安装依赖并构建
+        run: |
+          npm ci
+          npm run build
 
-      - name: 构建
-        run: npm run build
-
-      - name: 上传构建产物
-        uses: actions/upload-pages-artifact@v3
+      # 使用 scp 把打包后的 dist 目录上传到服务器
+      - name: 上传文件到服务器
+        uses: appleboy/scp-action@v0.1.7
         with:
-          path: ./dist
-
-      - name: 部署到 GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          source: "dist/*" # 上传 dist 里面的所有内容
+          target: "/www/wwwroot/59.110.69.64" # 传到你线上的前端目录
+          strip_components: 1 # 剥离掉第一层 dist 目录，直接把里面的文件扔进去
+          
+      # 如果你传完后需要用 rm -rf 清理旧文件，或者需要重载 nginx，可以加一个 ssh-action
+      - name: 清理旧文件并重载 Nginx
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            # 因为 scp 是覆盖上传，如果旧的 js/css 带了 hash，会导致越积越多。
+            # 稳妥起见，上传后删掉 Nginx 的缓存，或者重启一下
+            nginx -s reload

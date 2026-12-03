@@ -35,12 +35,19 @@ const { name } = require('./package.json')
 const { ModuleFederationPlugin } = require('webpack').container;
 
 module.exports = {
-  publicPath: process.env.NODE_ENV==='production'?'/app1/':'/', // 打包相对路径
+  // publicPath: process.env.NODE_ENV==='production'?'/app1/':'/', // 打包相对路径
+  publicPath:'/', // 打包相对路径
   lintOnSave: false,
   devServer: {
     port: 8080, // 运行端口号
     headers: {
       'Access-Control-Allow-Origin': '*' // 防止加载时跨域
+    },
+    proxy:{
+      "/api":{
+        target: "http://59.110.69.64",
+        changeOrigin: true
+      }
     }
   },
   chainWebpack: config => config.resolve.symlinks(false),
