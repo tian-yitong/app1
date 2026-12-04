@@ -1,6 +1,9 @@
 .DS_Store
 node_modules
 /dist
+dist.zip
+github_actions_key
+github_actions_key.pub
 
 
 # local env files
